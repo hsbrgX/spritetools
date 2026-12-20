@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pixel-sprite "S" made of squares, inside the adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Row 1 -->
+    <path android:fillColor="#FFFFFF" android:pathData="M39,29 h10 v10 h-10 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M49,29 h10 v10 h-10 z" />
+    <path android:fillColor="#D0BCFF" android:pathData="M59,29 h10 v10 h-10 z" />
+    <!-- Row 2 -->
+    <path android:fillColor="#FFFFFF" android:pathData="M39,39 h10 v10 h-10 z" />
+    <!-- Row 3 -->
+    <path android:fillColor="#D0BCFF" android:pathData="M39,49 h10 v10 h-10 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M49,49 h10 v10 h-10 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M59,49 h10 v10 h-10 z" />
+    <!-- Row 4 -->
+    <path android:fillColor="#FFFFFF" android:pathData="M59,59 h10 v10 h-10 z" />
+    <!-- Row 5 -->
+    <path android:fillColor="#D0BCFF" android:pathData="M39,69 h10 v10 h-10 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M49,69 h10 v10 h-10 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M59,69 h10 v10 h-10 z" />
+</vector>

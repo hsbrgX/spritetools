@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>SpriteTool</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- ============ SHEET ============ -->
+  <section class="view active" id="view-sheet">
+    <header class="head head-row">
+      <h1>SpriteTool</h1>
+      <div class="theme-pill" id="themeSeg" role="group" aria-label="Tema">
+        <button data-theme-mode="system" title="Bawaan sistem" aria-label="Bawaan sistem">◐</button>
+        <button data-theme-mode="light" title="Terang" aria-label="Terang">☀</button>
+        <button data-theme-mode="dark" title="Gelap" aria-label="Gelap">☾</button>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="hero-txt">
+        <div class="hero-label" id="heroLabel">Belum ada project</div>
+        <div class="hero-title"><span id="heroTitle">Kosong</span> <button id="btnRename" class="rename-btn" aria-label="Rename project" title="Rename">✎</button></div>
+        <div class="hero-meta" id="heroMeta">Import ZIP, PNG, atlas + plist, atau buka file .stprj untuk mulai.</div>
+      </div>
+      <div class="hero-orb orb-a"></div>
+      <div class="hero-orb orb-b"></div>
+    </div>
+
+    <div class="row2">
+      <button class="import-btn" id="btnImportZip">
+        <strong>Import ZIP</strong><span>folder per kategori</span>
+      </button>
+      <button class="import-btn" id="btnImportPng">
+        <strong>Import PNG</strong><span>banyak frame sekaligus</span>
+      </button>
+      <button class="import-btn" id="btnImportAtlas">
+        <strong>Import Atlas</strong><span>PNG + plist Cocos</span>
+      </button>
+      <button class="import-btn" id="btnOpenProject">
+        <strong>Buka Project</strong><span>file .stprj</span>
+      </button>
+    </div>
+    <input type="file" id="fileZip" accept=".zip,application/zip" hidden>
+    <input type="file" id="filePng" accept=".png,image/png" multiple hidden>
+    <input type="file" id="fileAtlas" accept=".png,.plist,image/png" multiple hidden>
+    <input type="file" id="fileProject" accept=".stprj,application/zip" hidden>
+
+    <div class="card">
+      <div class="switch-title">Project</div>
+      <div class="muted small" id="autosaveStatus">Auto-save aktif — belum ada project.</div>
+      <div class="project-actions">
+        <button class="chip-btn big" id="btnSaveProject">Simpan .stprj</button>
+        <button class="chip-btn big danger-soft" id="btnDeleteProject"><strong>Delete Project</strong></button>
+      </div>
+    </div>
+
+    <div class="section-row">
+      <h2>Sheet per kategori</h2>
+    </div>
+    <div id="catList"></div>
+
+    <div class="card switch-row">
+      <div>
+        <div class="switch-title"><span class="dot" id="localhostDot"></span>Localhost mode</div>
+        <div class="muted small" id="localhostStatus">127.0.0.1:8765 · mati</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="localhostToggle"><span></span></label>
+    </div>
+  </section>
+
+  <!-- ============ EDITOR ============ -->
+  <section class="view" id="view-editor">
+    <header class="head hud">
+      <h1>Editor</h1>
+      <p class="sub" id="edSub">—</p>
+    </header>
+
+    <div class="chip-scroll" id="edCats"></div>
+    <div class="canvas-wrap" id="edWrap">
+      <canvas id="edCanvas"></canvas>
+      <div class="readout" id="edReadout">offset {0, 0}</div>
+      <button class="canvas-corner-btn" id="btnEdFullscreen" aria-label="Fullscreen + D-Pad">⛶ Fullscreen</button>
+      <button class="canvas-corner-btn" id="btnExitFs" aria-label="Keluar fullscreen">✕ Keluar</button>
+      <div class="canvas-hint" id="edHint">seret garis merah / kotak biru · cubit untuk zoom · seret area kosong untuk pan</div>
+    </div>
+
+    <div class="hud" id="edPanel">
+      <div class="frame-nav">
+        <button class="chip-btn" id="btnPrevFrame">‹ Frame</button>
+        <span id="edFrameInfo" class="muted">—</span>
+        <button class="chip-btn" id="btnNextFrame">Frame ›</button>
+      </div>
+      <label class="slider-row frame-slider-row"><span>Frame <b id="edFrameSliderLabel">—</b></span>
+        <input type="range" id="edFrameSlider" min="0" max="0" step="1" value="0"></label>
+
+      <div class="offset-card">
+        <div>
+          <div class="muted small">Offset terukur</div>
+          <div class="offset-big" id="offResult">{0, 0}</div>
+        </div>
+        <div class="offset-inputs">
+          <label>Sumbu dari kiri (px)<input type="number" step="0.5" id="offAxisInput"></label>
+          <label>Kaki dari bawah (px)<input type="number" step="0.5" id="offFeetInput"></label>
+        </div>
+      </div>
+
+      <div class="card switch-row">
+        <span>Garis ukur Sumbu / Kaki</span>
+        <label class="switch"><input type="checkbox" id="tglMeasure" checked><span></span></label>
+      </div>
+      <div class="card switch-row">
+        <span>Offset Predictor <span class="muted small" id="shadowHint"></span></span>
+        <label class="switch"><input type="checkbox" id="tglShadow"><span></span></label>
+      </div>
+      <div class="card switch-row">
+        <span>Hitbox adjuster <span class="muted small">(attackRange)</span></span>
+        <label class="switch"><input type="checkbox" id="tglHitbox" checked><span></span></label>
+      </div>
+      <div class="card" id="hbRow">
+        <div class="hb-label" id="hbLabel">attackRange kategori aktif</div>
+        <div class="hb-row">
+          <label>attackRangeX<input type="number" id="hbX" min="0" step="1"></label>
+          <label>attackRangeY<input type="number" id="hbY" min="0" step="1"></label>
+        </div>
+      </div>
+      <div class="card switch-row">
+        <span>Auto apply ke frame tercentang</span>
+        <label class="switch"><input type="checkbox" id="tglAutoApply"><span></span></label>
+      </div>
+
+      <div class="section-row">
+        <h2>Terapkan offset ke frame lain</h2>
+      </div>
+      <div class="apply-bar" id="applyBar">
+        <button class="primary-btn" id="btnApplyOffset">Terapkan offset ke frame tercentang</button>
+        <label class="check-all"><input type="checkbox" id="chkAll"> pilih semua</label>
+      </div>
+      <div id="applyList" class="apply-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ ANIMASI ============ -->
+  <section class="view" id="view-anim">
+    <header class="head">
+      <h1>Animasi</h1>
+      <p class="sub">Pratinjau kategori aktif, anchor Sumbu/Kaki sejajar</p>
+    </header>
+    <div class="chip-scroll" id="animCats"></div>
+    <div class="canvas-wrap anim-wrap">
+      <canvas id="animCanvas"></canvas>
+      <div class="readout" id="animInfo">—</div>
+      <div class="anim-zoom" role="group" aria-label="Zoom animasi">
+        <button id="btnAnimZoomOut" aria-label="Zoom out animasi">−</button>
+        <button id="btnAnimZoomReset" aria-label="Reset zoom animasi"><span id="animZoomLabel">100%</span></button>
+        <button id="btnAnimZoomIn" aria-label="Zoom in animasi">+</button>
+      </div>
+      <div class="canvas-hint">cubit untuk zoom · seret untuk pan · ketuk dua kali untuk reset</div>
+    </div>
+    <div class="anim-controls card">
+      <button class="play-btn" id="btnPlay" aria-label="Play / pause">▶</button>
+      <div class="anim-sliders">
+        <label class="slider-row"><span>FPS <b id="fpsVal">10</b></span>
+          <input type="range" id="fpsRange" min="1" max="30" step="1" value="10"></label>
+          <button class="chip-btn fps-reset" id="btnFpsReset" hidden>Reset FPS</button>
+        <label class="slider-row"><span>Scrub</span>
+          <input type="range" id="scrub" min="0" max="0" step="1" value="0"></label>
+      </div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <!-- ============ XML ============ -->
+  <section class="view" id="view-xml">
+    <header class="head">
+      <h1>XML</h1>
+    </header>
+    <div id="reLockBanner" class="re-lock-banner">🔒 Fitur ReEngine terkunci</div>
+
+    <div class="xml-sticky" id="xmlSticky">
+      <div class="xml-preview card">
+        <img id="xmlPreviewImg" alt="">
+        <div class="xml-preview-txt">
+          <div class="xml-preview-name" id="xmlPreviewName">—</div>
+          <div class="muted small" id="xmlFrameInfo">—</div>
+        </div>
+        <div class="xml-nav">
+          <button class="chip-btn" id="btnXmlPrev">‹ Frame</button>
+          <span class="muted small" id="xmlFramePos">—</span>
+          <button class="chip-btn" id="btnXmlNext">Frame ›</button>
+        </div>
+      </div>
+      <textarea id="xmlText" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="row2 xml-actions">
+        <button class="chip-btn big" id="btnXmlRegen">↻ Hasilkan ulang dari data</button>
+        <button class="chip-btn big" id="btnXmlApply">Terapkan XML ke data</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="switch-title">Date action kategori aktif</div>
+      <div id="dateFields" class="date-grid"></div>
+      <div class="fps-target-box">
+        <div class="switch-title" id="fpsTargetTitle">fpsTarget action aktif</div>
+        <div class="muted small" id="fpsTargetStatus">—</div>
+        <div class="fps-target-row">
+          <label class="field">fps<input type="number" id="fpsTargetInput" min="1" max="120" step="1" placeholder="15"></label>
+          <button class="chip-btn" id="btnFpsSet">Set fpsTarget</button>
+          <button class="chip-btn" id="btnFpsClear">Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="field">Nilai event (untuk chip event)
+        <input type="text" id="chipValue" placeholder="kosong = nilai bawaan chip">
+      </label>
+      <h3 class="chip-title">Event (29)</h3>
+      <div class="chips" id="chipEvents"></div>
+      <h3 class="chip-title">setCommand (16)</h3>
+      <div class="chips" id="chipCommands"></div>
+      <h3 class="chip-title">setAttackBox · varian hit (19)</h3>
+      <div class="chips" id="chipHits"></div>
+    </div>
+  </section>
+
+  <!-- ============ PACK ============ -->
+  <section class="view" id="view-pack">
+    <header class="head">
+      <h1>Packing Atlas</h1>
+      
+    </header>
+
+    <div class="canvas-wrap pack-wrap" id="packWrap">
+      <canvas id="packCanvas"></canvas>
+      <div class="readout" id="packInfo">—</div>
+    </div>
+
+    <div class="card form-card">
+      <div class="form-grid">
+        <label class="field">Padding antar frame (px)<input type="number" id="packPad" value="2" min="0" max="64"></label>
+        <label class="field">Ukuran atlas maks
+          <select id="packMax">
+            <option>1024</option><option selected>2048</option><option>4096</option><option>8192</option>
+          </select></label>
+        <label class="field">Tipe penyusunan
+          <select id="packAlgo">
+            <option value="maxrects" selected>MaxRects</option>
+            <option value="basic">Basic (shelf)</option>
+          </select></label>
+        <label class="field">Coder / format data
+          <select id="packCoder"><option value="cocos2d" selected>Cocos2d plist</option></select></label>
+        <label class="field">Kode warna
+          <select id="packColor">
+            <option value="RGBA8888" selected>RGBA8888</option>
+            <option value="RGBA4444">RGBA4444</option>
+            <option value="RGB565">RGB565</option>
+          </select></label>
+      </div>
+      <div class="switch-row inset"><span>Trim transparan</span>
+        <label class="switch"><input type="checkbox" id="tglTrim" checked><span></span></label></div>
+      <div class="switch-row inset"><span>Rotasi 90°</span>
+        <label class="switch"><input type="checkbox" id="tglRot" checked><span></span></label></div>
+      <div class="switch-row inset"><span>Power of two</span>
+        <label class="switch"><input type="checkbox" id="tglPot"><span></span></label></div>
+    </div>
+
+    <div class="export-card">
+      <div class="muted small">Hasil export — tepat 3 file dalam ZIP</div>
+      <div class="export-names" id="exportNames">Karakter.png · Karakter.plist · Karakter.xml</div>
+      <div class="muted small" id="exportNote">Disimpan ke Download/SpriteTool bila native tersedia.</div>
+    </div>
+    <div class="row2">
+      <button class="chip-btn big" id="btnPackRefresh">↻ Hitung ulang atlas</button>
+      <button class="primary-btn" id="btnExport">Export ZIP</button>
+    </div>
+  </section>
+</main>
+
+<!-- D-Pad presisi: muncul saat menggeser garis / anchor / hitbox -->
+<div id="dpad" aria-hidden="true">
+  <div id="dpadLabel">Sumbu</div>
+  <div id="dpadTargets">
+    <button data-dpad-target="axis">Sumbu</button>
+    <button data-dpad-target="feet">Kaki</button>
+    <button data-dpad-target="anchor">Anchor</button>
+    <button data-dpad-target="hitbox">Hitbox</button>
+  </div>
+  <div class="dpad-grid">
+    <span></span><button data-dir="up" aria-label="Atas">▲</button><span></span>
+    <button data-dir="left" aria-label="Kiri">◀</button>
+    <button id="dpadDone" aria-label="Selesai">✓</button>
+    <button data-dir="right" aria-label="Kanan">▶</button>
+    <span></span><button data-dir="down" aria-label="Bawah">▼</button><span></span>
+  </div>
+  <div class="dpad-hint">ketuk 1px · tahan bergerak terus</div>
+</div>
+
+<nav id="tabbar">
+  <button data-tab="sheet" class="active"><span class="tab-ico">#</span>Sheet</button>
+  <button data-tab="editor"><span class="tab-ico">+</span>Editor</button>
+  <button data-tab="anim"><span class="tab-ico">▶</span>Animasi</button>
+  <button data-tab="xml"><span class="tab-ico">&lt;/&gt;</span>XML</button>
+  <button data-tab="pack"><span class="tab-ico">@</span>Pack</button>
+</nav>
+
+<div id="undoBar">
+  <button id="btnUndoPill" aria-label="Undo / Redo" aria-expanded="false">↩↪</button>
+  <span id="undoActions" hidden>
+    <button id="btnUndo" disabled>↩ Undo</button>
+    <button id="btnRedo" disabled>Redo ↪</button>
+  </span>
+</div>
+
+<div id="chipInfo" hidden>
+  <div class="chip-info-card" role="dialog" aria-modal="true" aria-labelledby="chipInfoTitle">
+    <div class="chip-info-kind" id="chipInfoKind">Event</div>
+    <h2 id="chipInfoTitle">—</h2>
+    <p id="chipInfoMeaning"></p>
+    <div class="chip-info-meta" id="chipInfoMeta"></div>
+    <div class="chip-info-will" id="chipInfoWill"></div>
+    <div class="chip-info-actions">
+      <button class="chip-btn big" id="btnChipCancel">Batal</button>
+      <button class="primary-btn" id="btnChipAdd">Tambah</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

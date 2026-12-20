@@ -1,0 +1,19 @@
+[package]
+name = "spritetool"
+version = "0.1.0"
+edition = "2021"
+description = "SpriteTool native core: sprite atlas packer (MaxRects + shelf), Cocos2d plist and character XML generators"
+license = "MIT"
+
+[lib]
+name = "spritetool"
+crate-type = ["cdylib", "rlib"]
+
+# Zero external dependencies: builds fully offline.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
